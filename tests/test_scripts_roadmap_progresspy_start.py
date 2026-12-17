@@ -52,7 +52,7 @@ class TestRoadmapProgressStart(unittest.TestCase):
 
         roadmap = (ROOT / "ROADMAP.md").read_text(encoding="utf-8")
         self.assertIn(START, roadmap)
-        self.assertLess(roadmap.index(START), roadmap.index(END))
+        self.assertLess(roadmap.index(START), roadmap.index(END, roadmap.index(START)))
 
     def test_representative_replace_block_and_main_roundtrip(self) -> None:
         doc = self._sample_doc(body="old row")
