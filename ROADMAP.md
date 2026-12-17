@@ -15,7 +15,7 @@ G4 are closed below, on the runs and on the reading of the body against the repo
 and 3.4 did not close it: one maintainer wrote both callers. Every claim here names the run or
 the file it was read from.
 
-Last updated: 2026-12-09T22:40Z (ci: add the supply-chain malware scan gate)
+Last updated: 2026-12-17T11:09Z (test: pin boundary behaviour for render_report and roadmap_progress)
 rather than three, because a contributor who picked up two of them learned no format at all. The
 organization's `ISSUE_CONTRACT.md` in `posture-sec/.github` defines PI-1: a marker line naming the
 repository, the roadmap row, the kind and the wave tier, then nine numbered sections in the order a
@@ -819,6 +819,31 @@ it is why this repository's value right now is the plumbing rather than the find
   a missing required field and a non-dict entry still return `None` (no previous state);
   `tests/test_state_validation.py` covers both raise paths, all None-returning paths, and second-
   entry validation. **Issue:** #58.
+- [x] **9.70** Pin `check_snapshot_scalars` boundary behaviour with direct unit tests. Done-when:
+  `tests/test_scripts_render_reportpy_check_snapshot_scalars.py` calls `check_snapshot_scalars()`
+  directly with valid integer snapshots, zero boundaries, omitted or `None` thresholds, and
+  refused non-integer or boolean values for `ledger` and every threshold level, asserting the
+  `Refused` error names the account prefix, field path, and got type. Production code, escaping,
+  and the hidden state comment are unchanged. **Issue:** #248.
+- [x] **9.71** Pin `render` boundary behaviour with direct unit tests. Done-when:
+  `tests/test_scripts_render_reportpy_render.py` calls `render()` directly over clean, findings,
+  unchanged, resolved, and hostile-strings inputs plus boundary refusals (exit-code mismatch,
+  empty `tool_version`, non-string `limits`, duplicate open fingerprints, unreadable previous
+  body) and zero-budget partial state encoding, verifying escaping and hidden state comment
+  round-tripping. Production code is unchanged. **Issue:** #250.
+- [x] **9.72** Pin `main` boundary behaviour with direct unit tests. Done-when:
+  `tests/test_scripts_render_reportpy_main.py` calls `render_report.main()` directly for clean,
+  release-tag, unchanged, and SARIF runs as well as boundary exit-2 refusals (invalid and
+  non-canonical `--as-of`, invalid `--gauge-ref`, negative `--max-state-entries`, `Refused`
+  errors, and unwritable `--out`) and `--max-state-entries 0`, asserting exit codes, stderr
+  messages, and no partial output files on refusal. Production code, escaping, and the hidden
+  state comment are unchanged. **Issue:** #253.
+- [x] **9.73** Pin `roadmap_progress.START` boundary behaviour with direct unit tests. Done-when:
+  `tests/test_scripts_roadmap_progresspy_start.py` pins the exact `START` marker constant,
+  verifies its presence before `END` in `ROADMAP.md`, tests `replace_block()` and `main()`
+  round-trips, and asserts `SystemExit` on missing or altered `START` markers plus BOF/adjacent
+  boundary placement. Production code, escaping, and the hidden state comment are unchanged.
+  **Issue:** #254.
 ## 6. Gates
 
 - [x] **G1** CI green on `main`: `ci / python` passing on the merged commit, and
@@ -884,7 +909,7 @@ it is why this repository's value right now is the plumbing rather than the find
 | 1 | The action | 11 | 11 | 100% |
 | 2 | Public shape | 12 | 13 | 92% |
 | 3 | Real use | 8 | 8 | 100% |
-| 9 (backlog) | Backlog, not scheduled | 70 | 71 | 99% |
+| 9 (backlog) | Backlog, not scheduled | 74 | 75 | 99% |
 | **All phases** | **Readiness total** | **38** | **39** | **97%** |
 | Gates | G1 to G5 | 4 | 5 | 80% |
 <!-- PROGRESS:END -->
@@ -893,6 +918,7 @@ it is why this repository's value right now is the plumbing rather than the find
 
 | Date (UTC) | Change | Tasks |
 | --- | --- | --- |
+| 2026-12-17T11:09Z | Add focused boundary unit tests for `render_report.check_snapshot_scalars` (#248), `render_report.render` (#250), `render_report.main` (#253), and `roadmap_progress.START` (#254) without changing production code, escaping, or the hidden state comment; regenerate progress table and README metrics. | 9.70, 9.71, 9.72, 9.73 |
 | 2026-11-28T12:55Z | Replace unverified Run 1 (`132891045102` / ledger `65434172`) in `docs/MAINNET_RUN.md` and align 3.3/3.8 notes with a verified live `stellar-gauge check` mainnet run at ledger `65716863` (commit `3a2aad12088d61541c53fb33bcba4b40fa440b93`, `2026-11-28T12:53:16Z`, exit 0, 1 info finding) and explicitly document that `watch.yml` runs on testnet under D-03. | 3.3, 3.8 |
 | 2026-11-25 | Task 3.8 closes: record Tuesday 2026-11-10 scheduled run proof (Run 42826185995, Job 129863979977), verify fallback leave-alone path with no inputs context; earlier 65434172 note in `docs/MAINNET_RUN.md` superseded on 2026-11-28. | 3.8 |
 | 2026-11-25 | Merged dependabot PR #178: routine dependency bump, merged after the roadmap gate asked for this row. No task changes and no behaviour change; the pinned tool and action versions move together. | none ticked |
